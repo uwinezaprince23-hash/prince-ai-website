@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRINCE AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101827;color:#f5f7fb;font:16px Arial,sans-serif}
+main{max-width:850px;margin:35px auto;padding:20px}.panel{background:#1c293b;padding:22px;border-radius:16px;margin:18px 0}
+h1{color:#7dd3fc;margin-bottom:4px}p{color:#cbd5e1}.chat{height:330px;overflow:auto;background:#0b1220;padding:14px;border-radius:10px}
+.msg{padding:10px 12px;margin:8px 0;border-radius:10px;white-space:pre-wrap}.user{background:#164e63}.bot{background:#29384d}
+textarea,input{width:100%;padding:12px;border-radius:8px;border:1px solid #526176;background:#101827;color:white;margin:8px 0}
+button{padding:12px 18px;border:0;border-radius:8px;background:#0284c7;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}label{display:block;margin-top:12px;color:#cbd5e1}
+</style></head>
+<body><main>
+<h1>PRINCE AI</h1><p>Your bilingual assistant for learning, creativity and Multimedia Production.</p>
+<section class="panel">
+<h2>Chat with PRINCE AI</h2><div id="chat" class="chat"><div class="msg bot">Muraho! Ndi PRINCE AI. Nakwigisha Multimedia Production, nkagufasha guhindura indimi, coding n'imishinga yo guhanga.</div></div>
+<textarea id="message" rows="3" placeholder="Andika ubutumwa bwawe..."></textarea>
+<button id="send" onclick="sendMessage()">Send</button>
+</section>
+<section class="panel"><h2>Photo Editor</h2><form action="/edit-photo" method="post" enctype="multipart/form-data">
+<label>Hitamo ifoto</label><input type="file" name="photo" accept="image/*" required>
+<label>Brightness (0.2–2.0)</label><input type="number" name="brightness" min="0.2" max="2" step="0.1" value="1">
+<label>Contrast (0.2–2.0)</label><input type="number" name="contrast" min="0.2" max="2" step="0.1" value="1">
+<button type="submit">Edit and download photo</button></form></section>
+</main>
+<script>
+async function sendMessage(){
+ const box=document.getElementById('message'), btn=document.getElementById('send'), chat=document.getElementById('chat');
+ const message=box.value.trim(); if(!message)return;
+ chat.insertAdjacentHTML('beforeend','<div class="msg user"></div>'); chat.lastChild.textContent=message;
+ box.value=''; btn.disabled=true;
+ try{
+  const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
+  const d=await r.json(); chat.insertAdjacentHTML('beforeend','<div class="msg bot"></div>'); chat.lastChild.textContent=d.reply||d.error||'Nta gisubizo cyabonetse.';
+ }catch(e){chat.insertAdjacentHTML('beforeend','<div class="msg bot">Habaye ikibazo cyo guhuza server.</div>');}
+ btn.disabled=false; chat.scrollTop=chat.scrollHeight;
+}
+</script></body></html>
